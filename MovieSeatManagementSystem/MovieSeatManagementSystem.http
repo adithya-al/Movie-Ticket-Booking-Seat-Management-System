@@ -1,0 +1,6 @@
+@MovieSeatManagementSystem_HostAddress = http://localhost:5087
+
+GET {{MovieSeatManagementSystem_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
