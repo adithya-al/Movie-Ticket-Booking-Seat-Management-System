@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using MovieSeatManagementSystem.Models;
 using MovieSeatManagementSystem.Repository;
 
 namespace MovieSeatManagementSystem.Controllers
@@ -16,32 +17,34 @@ namespace MovieSeatManagementSystem.Controllers
 
         // HOLD SEATS
         [HttpPost("hold")]
-        public IActionResult HoldSeats(
-            [FromQuery] int showId,
-            [FromBody] List<int> seatIds,
-            [FromQuery] string userId)
+        public IActionResult HoldSeats([FromBody] HoldSeatsRequest request)
         {
-            if (seatIds == null || seatIds.Count == 0)
+            if (request.SeatIds == null || request.SeatIds.Count == 0)
                 return BadRequest("Seat list cannot be empty");
 
-            var result = _seatRepository.HoldSeats(showId, seatIds, userId);
+            var result = _seatRepository.HoldSeats(
+                request.ShowId,
+                request.SeatIds,
+                request.UserId
+            );
 
             if (!result)
-                return Conflict("Some seats are already booked or held");
+                return Conflict("Some seats are already held or booked");
 
             return Ok("Seats held successfully");
         }
 
         // CONFIRM BOOKING
         [HttpPost("confirm")]
-        public IActionResult ConfirmBooking(
-            [FromBody] List<int> seatIds,
-            [FromQuery] string userId)
+        public IActionResult ConfirmBooking([FromBody] ConfirmBookingRequest request)
         {
-            var result = _seatRepository.ConfirmBooking(seatIds, userId);
+            var result = _seatRepository.ConfirmBooking(
+                request.SeatIds,
+                request.UserId
+            );
 
             if (!result)
-                return BadRequest("Booking failed or seats expired");
+                return BadRequest("Booking failed");
 
             return Ok("Booking confirmed");
         }
@@ -57,5 +60,6 @@ namespace MovieSeatManagementSystem.Controllers
                 Booked = _seatRepository.GetBookedSeats(showId)
             });
         }
+
     }
 }
